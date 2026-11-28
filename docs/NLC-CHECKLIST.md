@@ -1,37 +1,45 @@
 # NLC checklist
 
-Short version. If you only remember one line: **interview first, gates decide, humans ship.**
+Short version. If you remember one line: **interview first, audit independently, humans ship.**
 
 ## Before you start
 
-1. **Be on the right branch.** NLC work happens on `docs/deterministic-spine` in
-   `~/code/Natural-Language-Coding`. The 06:17 cron pulls upstream `main`; run
-   `nlc-branch-sync` yourself if you're unsure. Commit before syncing — it
-   refuses on uncommitted changes.
-2. **Check the repo.** Run `nlc-preflight .`
-   - `1` → not an NLC repo; use the normal grilling workflow.
-   - `2` → run `nlc upgrade`, then `nlc doctor`, then continue.
-   - `0` → go.
+1. **Branch.** Work on `egm/deterministic-spine` in `~/code/Natural-Language-Coding`.
+   The 06:17 cron pulls upstream `main`; run `nlc-branch-sync` yourself if unsure.
+   Commit first — sync refuses on tracked changes.
+2. **Repo check.** `nlc-preflight .`
+   `1` not NLC (use the normal workflow) · `2` run `nlc upgrade` then `nlc doctor` · `0` go.
 
 ## The loop
 
-3. **Interview.** Run NLC's `/interview` (or planit intake). Answer the questions.
-   Do **not** also run grilling — it's the same conversation.
-4. **Check the brief.** Run `fresh-reader` on `.nlc/interview-packet.json`.
-   Read its reconstruction and say what's wrong. Fix the brief, not the reader.
+3. **Interview.** Run NLC's `/interview` (or planit intake) and answer the questions.
+   Do not also grill. **This chat is the planner: from here it never writes code.**
+4. **Brief check.** Run `fresh-reader` on `.nlc/interview-packet.json`. Read its
+   reconstruction and say what's wrong. Fix the brief, not the reader.
 5. **Plan.** Run `/planit`. Read the plan before approving it.
-6. **Build.** Implement the plan. Don't hand-edit generated output, loosen tests,
-   or edit gates to get a pass.
-7. **Verify.** Run `nlc verify` (or `verify-deep`). You get PASS/FAIL with
-   evidence — not an opinion. No evidence, no PASS.
-8. **Stuck twice?** Stop retrying. Run `rca-auditor`, fix the constraint
-   (brief/spec/ADR/gate), then rebuild.
-9. **Ship.** A green build is not shipped. You run `ship-check` and sign off.
+   Then **open a fresh chat** and run `/audit plan` on it. The planner does not audit itself.
+5a. **Intent check (mandatory).** `intent-approver`, in a fresh chat, gets the brief,
+   plan/spec and ADRs. Question: does this plan do what the brief asks? Fix the brief
+   or plan; real tradeoffs become an ADR.
+5b. **Readiness (cheap).** Fresh chat, plan + only the files it references:
+   "What would you have to invent to build this?" Every answer goes back into the plan.
+5c. **Large tasks only.** Write holdout tests from the brief (never from the plan),
+   and optionally run an `egm-review` critic from a different model family.
+6. **Build.** Use a **fresh implementer chat per step**, with the handoff packet and
+   referenced files only. Never build in the planner chat. No hand-edits, no weakened
+   tests, no gate edits.
+7. **Verify.** `nlc verify` (or `verify-deep`), then `/audit step S<n>` in a fresh chat
+   with the diff and the real output. Large: run the holdouts; triage failures.
+8. **Stuck twice?** Stop retrying. Run `rca-auditor`, fix the constraint (brief, spec,
+   ADR, gate), then rebuild.
+9. **Ship.** A green build is not shipped. `ship-check` + your sign-off.
 
 ## Never
 
-- Skip the interview "because it's obvious".
-- Load the whole thesis as context — read the one-page card instead
-  (`theory/deterministic-spine-principles.md`).
-- Force-push the docs branch or let the sync auto-resolve conflicts.
-- Add a new skill, agent or gate for this without §11.5 numbers to justify it.
+- Skip the interview or the intent check.
+- Use a forked chat as a fresh reader/auditor — it inherits the planner's memory.
+- Let the planner chat write code.
+- Audit an artifact in the chat that produced it.
+- Load the whole thesis; read `theory/deterministic-spine-principles.md`.
+- Force-push the docs branch or let sync auto-resolve conflicts.
+- Add skills, agents or gates without §11.5 numbers.
