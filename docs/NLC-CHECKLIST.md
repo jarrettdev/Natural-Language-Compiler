@@ -35,6 +35,10 @@ Short version. If you remember one line: **interview first, audit independently,
 8. **Stuck twice?** Stop retrying. Run `rca-auditor`, fix the constraint (brief, spec,
    ADR, gate), then rebuild.
 9. **Ship.** A green build is not shipped. `ship-check` + your sign-off.
+   Also confirm the plan-audit receipt contains a **PA-INTENT** row marked PASS.
+   If the row is missing, do not ship: log it as a finding. Two misses means the
+   row gets promoted to a deterministic receipt check (or becomes evidence for
+   the upstream issue).
 
 ## Never
 
