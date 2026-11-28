@@ -16,11 +16,13 @@ Short version. If you remember one line: **interview first, audit independently,
    Do not also grill. **This chat is the planner: from here it never writes code.**
 4. **Brief check.** Run `fresh-reader` on `.nlc/interview-packet.json`. Read its
    reconstruction and say what's wrong. Fix the brief, not the reader.
-5. **Plan.** Run `/planit`. Read the plan before approving it.
-   Then **open a fresh chat** and run `/audit plan` on it. The planner does not audit itself.
-5a. **Intent check (mandatory).** `intent-approver`, in a fresh chat, gets the brief,
-   plan/spec and ADRs. Question: does this plan do what the brief asks? Fix the brief
-   or plan; real tradeoffs become an ADR.
+5. **Plan + audit.** Run `/planit`. Read the plan before approving it.
+   Then **open a fresh chat** and run `/audit plan`, attaching the plan, the brief and
+   the ADRs. The planner does not audit itself.
+   **Add one blocking row the stock checklist lacks:** `PA-INTENT: the plan satisfies
+   the ratified brief.` Without it, a structurally perfect plan can build the wrong thing.
+5a. **Fallback intent check.** Only if the audit chat can't take the brief: run
+   `intent-approver` separately on brief + plan/spec + ADRs. Same question, loose verdict.
 5b. **Readiness (cheap).** Fresh chat, plan + only the files it references:
    "What would you have to invent to build this?" Every answer goes back into the plan.
 5c. **Large tasks only.** Write holdout tests from the brief (never from the plan),
