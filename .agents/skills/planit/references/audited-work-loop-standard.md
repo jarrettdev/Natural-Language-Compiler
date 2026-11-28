@@ -228,8 +228,11 @@ Shape per [`report-pyramid-structure.md`](report-pyramid-structure.md):
 
 **Fail-closed:** **FAIL** blocks Phase 5 (no durable writes, no destructive commands) until plan fixed and Phase 4 re-run **PASS**.
 
+**Inputs:** the plan, the ratified brief, and the ADRs in force. A plan audit without the brief is **INCONCLUSIVE**, never PASS.
+
 **Checks:**
 
+- **AWL-INTENT (blocking):** the plan satisfies the ratified brief. Cite the brief line and the plan step for each requirement. **FAIL** on omission (a brief requirement no step serves), invention (a step the brief never asked for), contradiction with an ADR, or a step whose evidence does not deliver the clause it cites.
 - Plan covers every register row or justified exclusion.
 - Steps have stop predicates and audit hooks appropriate to tier.
 - Every named step has disposition PASS, FAIL, or `skip: <reason>` — no silent omission.
