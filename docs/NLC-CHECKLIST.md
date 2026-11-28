@@ -4,7 +4,7 @@ Short version. If you remember one line: **interview first, audit independently,
 
 ## Before you start
 
-1. **Branch.** Work on `docs/deterministic-spine` in `~/code/Natural-Language-Coding`.
+1. **Branch.** Work on `egm/deterministic-spine` in `~/code/Natural-Language-Coding`.
    The 06:17 cron pulls upstream `main`; run `nlc-branch-sync` yourself if unsure.
    Commit first — sync refuses on tracked changes.
 2. **Repo check.** `nlc-preflight .`
