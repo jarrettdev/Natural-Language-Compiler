@@ -1,0 +1,26 @@
+{
+  "producer_role": "bbp-proposer",
+  "adversarial_auditor_role": "bbp-reviewer",
+  "verdict": "PASS",
+  "ssot_leaf_ids": ["I1","I2","I3","I4","I5","I6","I7"],
+  "ssot_exit_status": "plan-audit-pass-awl-intent-receipt-r5",
+  "quality_snapshot": {"opportunities": 15, "ops": 15, "defects": 0, "quality": 1.0},
+  "findings": [
+    {"id": "AWL-INTENT", "result": "PASS", "note": "Coverage: I1 Boundary refusals + K0,K2-K4,K14; I2 K1,K6-K10; I3 K11-K12; I4 S1 predicates 2-3 (AWL-INTENT literal absent from tools/*.py today, grep); I5 S2 landmine over both callers with two revert known-bads; I7 S3 greps non-vacuous (counts 0 today). r4 I6 gap closed: S1 predicate 4 now AST-compares change_adversarial_blockers, the loader helper _validate_q2_adversarial (compliance.py:15-24) and validate_q2_adversarial (fitness_quality_metric.py:88) against fork/main, plus an empty produce_package diff; K15/K16 add a behavioural check. Design is feasible: the helper loads fitness-quality-metric.py by importlib and returns mod.validate_q2_adversarial, so plan_audit_blockers can load the same module itself and call mod.validate_plan_audit (predicate 3 accepts attribute calls) without touching the helper; the adapter star-imports a noun with no export list, so the new function is reachable. Temp-root precondition verified by running it: root with goals/demo/implementation.py and no tools/nlc.py (is_hub_repo, pipeline.py:32-36, false) gives K16 a missing-file blocker and K15 (Q2-valid, no AWL-INTENT row) an empty list, so neither returns early at compliance.py:196-199. Nothing invented; ADR 0062 Decision 2 matches I4/I6. No regression vs r4: only the plan K table, S1.3/S1.4, S2 sentence and ADR Decision 1 wording changed (git diff ffa91ac7 187e4b01)."},
+    {"id": "PA-DECIDE", "result": "PASS", "note": "Class E, ADR 0062 Proposed, ratified at S0 before S1 (CHARTER.md:391). Minor version class still owner-confirmed at S0 (r4 advisory stands)."},
+    {"id": "PA-GATE", "result": "PASS", "note": "Every step has an exit-coded stop predicate; S4 runs hub-content-tree-fresh, landmine, assert-verifier-change-via-staging-passes, ci_fitness subset of baseline, derive-self-ref-set, fitness-mandate-inheritance MET/INCOMPLETE, record gate. Unchanged from r4 PASS."},
+    {"id": "PA-GOD", "result": "PASS", "note": "One small pure function beside validate_q2_adversarial; nouns/fitness_quality_metric/__init__.py star-imports, no export list in the module."},
+    {"id": "PA-SINGLE", "result": "PASS", "note": "Rule in validate_plan_audit only (S1.2). Install path nlc_plan_audit -> install_audit -> _validate_q2 (plan_audit.py:15-28); verify path plan_audit_blockers (compliance.py:227-250). r4 advisory taken: predicate 3 counts mod.validate_plan_audit. Advisory: the importlib loader now exists in three places (plan_audit.py:15-24, compliance.py:15-24, new one in plan_audit_blockers); loader duplication, not rule duplication."},
+    {"id": "PA-IMPACT", "result": "PASS", "note": "Q2 callers enumerated and match grep: compliance.py:210 and :247, produce_package.py:86, fitness_quality_metric.py:265, plan_audit.py:24. Only :247 and plan_audit.py move to the new function."},
+    {"id": "PA-BOUND", "result": "PASS", "note": "Boundary data -> (ok, reason); messages match plan_audit.py:55 and compliance.py:249. Landmine noun file set matches tools/nouns/assert_adr_history_fails (ls)."},
+    {"id": "PA-ORDER", "result": "PASS", "note": "S0 ratify -> S1 -> S2 -> S3 -> S4 fixed order with git add before derive tools and hash last in a clean worktree. Unchanged from r4."},
+    {"id": "PA-SCOPE", "result": "PASS", "note": "Exclusions held; I6 now enforced by AST identity on all three shared functions plus K15 behaviour. No SKILL.md edit."},
+    {"id": "PA-REQ", "result": "PASS", "note": "I1-I7 each map to a step and K row; forbid clause held (no exemption broadened, no historical receipt rewritten, owner signs)."},
+    {"id": "PA-SECRETS", "result": "PASS", "note": "No secrets; signatures owner-written."},
+    {"id": "PA-TIER", "result": "PASS", "note": "T2: changes an install/verify gate every planit user hits."},
+    {"id": "GATE-STD", "result": "PASS", "note": "Glob at tools/nouns/ci_fitness/ci_fitness.py:166 runs tools/assert-*-fails.py (read); r4 citation advisory fixed. Predicate 4 is now decidable (AST source segment vs git show fork/main), fixing r4 decidability note. Advisory: add a third S2 known-bad, route the compliance loader helper to validate_plan_audit -> exit 1 via K15, to prove the I6 row live."},
+    {"id": "CONTROL-LIFECYCLE", "result": "PASS", "note": "Create/change/sign/ingest/rotate/staging walked; no touched path is a self-ref member; S4 rechecks the set. Unchanged from r4."},
+    {"id": "ADR-CLASS", "result": "PASS", "note": "Class E header, additive, no Amends; record gate row tools/nlc_plan_audit.py + new fixture. r4 advisory taken in Decision 1. Advisory: Decision text changed but Revision still reads 1; bump it before ratification."}
+  ],
+  "correlation": "producer and auditor are both Claude models; same family"
+}
