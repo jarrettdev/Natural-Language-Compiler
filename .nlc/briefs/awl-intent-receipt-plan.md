@@ -1,13 +1,14 @@
-# Plan — AWL-INTENT receipt check (revision 4)
+# Plan — AWL-INTENT receipt check (revision 5)
 
 Brief: [`awl-intent-receipt.md`](awl-intent-receipt.md). Branch: `feat/awl-intent-receipt` off `fork/main`, in the
 main checkout `~/code/Natural-Language-Coding`; pull `fork/feat/awl-intent-receipt` before every commit and push;
 PR to fork `main` for owner review. Producer: planning session (Claude Opus 5.5). This session never writes the code.
 
-Revision 4 fixes plan audit 3 (2 rows: the I7 stop predicate could not fail; `fitness-mandate-inheritance` was
+Revision 5 closes plan audit 4's one gap (I6: the shared compliance helper `_validate_q2_adversarial` also
+serves change-adversarial receipts, so S1 must not edit it). Revision 4 fixed plan audit 3 (2 rows: the I7 stop predicate could not fail; `fitness-mandate-inheritance` was
 not run) and takes its advisories. Revision 3 followed two failed plan audits and an RCA (`awl-intent-audits/`). The owner chose the smallest scope:
 planit SKILL.md is not edited (brief I7 amended), no "exactly one" rule, no `ci_fitness.py` edit (the existing
-`assert-*-fails.py` glob at `ci_fitness.py:166` runs the landmine), and ADR 0062 is additive (no Amends).
+`assert-*-fails.py` glob at `tools/nouns/ci_fitness/ci_fitness.py:166` runs the landmine), and ADR 0062 is additive (no Amends).
 
 ## Intake
 
@@ -60,6 +61,11 @@ Callers: install exits 1 with `Plan audit invalid: <reason>` (install always val
 | K11 | note missing | refuse | I3 |
 | K12 | note `"   "` | refuse | I3 |
 | K14 | valid AWL-INTENT row but Q2 fields missing | refuse | I1 (Q2 still applies) |
+| K15 | valid Q2 receipt with no AWL-INTENT row, as `.nlc/change-adversarial.json` through `change_adversarial_blockers` | accept (no blocker) | I6 |
+| K16 | same non-hub root as K15 but no `.nlc/change-adversarial.json` | blocker (proves K15 reaches the check, not an early return) | I6 |
+
+K15/K16 run in a temp root that `is_hub_repo` rejects and that holds `goals/demo/implementation.py`, so
+`change_adversarial_blockers` does not return early (compliance.py:196-199).
 
 ## Steps
 
@@ -83,19 +89,20 @@ Callers: install exits 1 with `Plan audit invalid: <reason>` (install always val
   2. an AST scan of all `tools/**/*.py`, excluding `tools/nouns/assert_plan_audit_intent_row_fails/`, finds the
      literal `"AWL-INTENT"` only inside `validate_plan_audit`;
   3. an AST scan shows `_validate_q2` (plan_audit.py) and `plan_audit_blockers` (compliance.py) each call
-     `validate_plan_audit`;
-  4. (I6) `git diff fork/main -- tools/nouns/produce_package/ tools/nouns/compliance/compliance.py` shows no change
-     inside the change-adversarial function (compliance.py:193-213) or produce_package.py, and an AST scan shows
-     `validate_q2_adversarial`'s body is byte-identical to `fork/main`.
+     `validate_plan_audit` (direct call or attribute call on the loaded module, e.g. `mod.validate_plan_audit`);
+  4. (I6) an AST comparison against `fork/main` shows the source of `change_adversarial_blockers` and the loader
+     helper `_validate_q2_adversarial` (both in `compliance.py`) and `validate_q2_adversarial`
+     (`fitness_quality_metric.py`) byte-identical, and `git diff fork/main -- tools/nouns/produce_package/` is empty.
+     `plan_audit_blockers` therefore loads `validate_plan_audit` itself rather than changing the shared helper.
 
 ### S2 — Landmine (I5)
 
 - Logic in new noun `tools/nouns/assert_plan_audit_intent_row_fails/` with the standard noun file set (`__init__.py`,
   `README.md`, `adjectives.txt`, `fields.txt`, `schemas/verbs.schema.json`, as sibling nouns have); thin wrapper
-  `tools/assert-plan-audit-intent-row-fails.py` (picked up by the `ci_fitness.py:166` glob). `gate-scope --add` both
+  `tools/assert-plan-audit-intent-row-fails.py` (picked up by the glob at `tools/nouns/ci_fitness/ci_fitness.py:166`). `gate-scope --add` both
   paths before writing.
 - In a temp root with an active `.nlc/planit-in-progress.json`, for each K row: `install_audit` result, and
-  `plan_audit_blockers` with the receipt at `.nlc/plan-audit.json`. Both must match the table. Prints
+  `plan_audit_blockers` with the receipt at `.nlc/plan-audit.json`. Both must match the table; K15/K16 run `change_adversarial_blockers` instead. Prints
   `ASSERT:PASS`/`ASSERT:FAIL`, exit 0/1.
 - Stop predicate: exit 0 `ASSERT:PASS`. Known-bad, each in the working tree and restored, never committed: revert
   the `plan_audit_blockers` call → exit 1; revert the `_validate_q2` delegation → exit 1.

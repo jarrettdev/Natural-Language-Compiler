@@ -20,7 +20,8 @@ passes `./nlc verify`. The check is a habit, not a gate.
 
 ## Decision
 
-1. A valid plan-audit receipt has a `findings[]` entry with `id: "AWL-INTENT"`, `result: "PASS"` (case-insensitive) and a non-blank `note` citing brief lines and plan steps.
+1. A valid plan-audit receipt has a `findings[]` entry with `id: "AWL-INTENT"`, `result: "PASS"` (case-insensitive) and a non-blank `note`. The note should cite brief lines and plan steps; the machine checks only that it is not
+   blank, and the citations are the auditor's job.
 2. One function, `validate_plan_audit`, holds this rule. `./nlc maintainer plan-audit --from` and `./nlc verify`
    both call it. The execution-audit receipt and the produce package are unchanged.
 3. A landmine (`assert-plan-audit-intent-row-fails`) proves each refusal and the accepted shape, and runs in
