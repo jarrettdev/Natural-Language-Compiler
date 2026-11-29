@@ -19,3 +19,10 @@ Fresh rca-auditor, read-only, given only the receipts, brief, plan, ADR draft an
   existing `assert-*-fails.py` glob (ci_fitness.py:166), so no ci_fitness edit; drop "Amends: ADR 0003"; put the
   I7 doc line in audited-work-loop-standard.md instead of planit SKILL.md (removes staging, the identity registry
   and evidence ordering). Changing I7 is the owner's call.
+
+## Follow-on finding (planner, 2026-11-28)
+
+Committing the failed audit receipts as `.json` put `r1-fail.json` into the self-ref gate-machinery set:
+`derive_self_ref_set` treats any tracked `.py/.sh/.json` file that contains machinery needles (registry names,
+`TRUSTED_FINGERPRINTS`, …) as machinery. Records are now stored as `.md`. Another obligation the change-obligations
+tool should print: "a new tracked .json/.py/.sh must not change `derive-self-ref-set` output unless intended".

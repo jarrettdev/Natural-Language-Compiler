@@ -14,8 +14,8 @@ added a blocking **AWL-INTENT** row to the plan audit standard
 
 ## Outcome
 
-While a planit session is active, a plan-audit receipt that lacks an `AWL-INTENT` finding marked `PASS` with a
-non-empty note is refused, both when installed (`./nlc maintainer plan-audit --from`) and by `./nlc verify`. Devs get
+A plan-audit receipt that lacks an `AWL-INTENT` finding marked `PASS` with a non-empty note is refused when
+installed (`./nlc maintainer plan-audit --from`), and by `./nlc verify` while a planit session is active. Devs get
 the intent check from the tool instead of from a checklist habit.
 
 ## Property leaf ids
@@ -27,10 +27,14 @@ the intent check from the tool instead of from a checklist habit.
 - `I4` — one-predicate: the check lives in one function; install and verify both call it.
 - `I5` — known-bad: a landmine proves each refusal (I1–I3) and that a valid receipt is accepted.
 - `I6` — scope: the execution-audit receipt (`change-adversarial.json`) and produce package are not changed.
-- `I7` — docs: planit SKILL.md's machine-receipt line names the AWL-INTENT requirement.
+- `I7` — docs: the audited-work-loop standard's Phase 4 (where AWL-INTENT is defined) says the machine receipt
+  must carry the AWL-INTENT PASS row, and the docs that describe the plan-audit receipt (TERMS, HUMAN-JUDGMENT-GATES)
+  say the same. Planit SKILL.md is not edited (owner, 2026-11-28: smallest scope after the RCA; avoids staged
+  activation under ADR 0055).
 
 ## Out of scope
 
+- Planit SKILL.md (a self-ref gate-machinery member; changing it needs staged activation).
 - The claude.ai planit web kit (`plan-audit-checklist.md`, `gatekit.py`): not in this repo; separate follow-up.
 - Model-family fields on receipts (handoff C3): separate change.
 - Upstream PR to Zygotic-AI: an issue is drafted only; the owner decides whether to file it.

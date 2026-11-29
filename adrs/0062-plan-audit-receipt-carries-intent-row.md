@@ -7,7 +7,7 @@
 - Ratified-by:
 - Class: E (boundary meaning: the plan-audit receipt)
 - Corpus: nlc
-- Amends: [ADR 0003](0003-systems-extension-agent-nouns.md) (plan-audit receipt content)
+- Related: [ADR 0003](0003-systems-extension-agent-nouns.md) (audit roles). Additive: no existing rule changes.
 
 ## Context
 
@@ -20,8 +20,7 @@ passes `./nlc verify`. The check is a habit, not a gate.
 
 ## Decision
 
-1. While a planit session is active, a valid plan-audit receipt has exactly one `findings[]` entry with
-   `id: "AWL-INTENT"`, `result: "PASS"` (case-insensitive) and a non-blank `note` citing brief lines and plan steps.
+1. A valid plan-audit receipt has a `findings[]` entry with `id: "AWL-INTENT"`, `result: "PASS"` (case-insensitive) and a non-blank `note` citing brief lines and plan steps.
 2. One function, `validate_plan_audit`, holds this rule. `./nlc maintainer plan-audit --from` and `./nlc verify`
    both call it. The execution-audit receipt and the produce package are unchanged.
 3. A landmine (`assert-plan-audit-intent-row-fails`) proves each refusal and the accepted shape, and runs in

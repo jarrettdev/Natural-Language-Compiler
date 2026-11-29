@@ -1,3 +1,8 @@
+# Plan audit r2 — FAIL (record)
+
+Stored as Markdown so the tracked file is not read as gate machinery by derive-self-ref-set.
+
+```json
 {
   "producer_role": "bbp-proposer",
   "adversarial_auditor_role": "bbp-reviewer",
@@ -24,3 +29,4 @@
   ],
   "correlation": "producer and auditor are both Claude models; same family"
 }
+```

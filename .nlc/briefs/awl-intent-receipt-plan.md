@@ -1,134 +1,136 @@
-# Plan — AWL-INTENT receipt check (revision 2)
+# Plan — AWL-INTENT receipt check (revision 3)
 
-Brief: [`awl-intent-receipt.md`](awl-intent-receipt.md). Branch: `feat/awl-intent-receipt` off `fork/main` (worktree
-`~/code/nlc-awl-intent`), PR to fork `main` for owner review. Producer: planning session (Claude Opus 5.5). This
-session never writes the code.
+Brief: [`awl-intent-receipt.md`](awl-intent-receipt.md). Branch: `feat/awl-intent-receipt` off `fork/main`, in the
+main checkout `~/code/Natural-Language-Coding`; pull `fork/feat/awl-intent-receipt` before every commit and push;
+PR to fork `main` for owner review. Producer: planning session (Claude Opus 5.5). This session never writes the code.
 
-Revision 2 answers plan audit 1 (FAIL, 7/15): adds failure cases for I2/I3, malformed and duplicate rows, pin
-regeneration for SKILL.md, generator-only wiring, the staging known-bad, the wrapper and docs callers, and a class and
-ADR decision.
+Revision 3 follows two failed plan audits and an RCA (`awl-intent-audits/`). The owner chose the smallest scope:
+planit SKILL.md is not edited (brief I7 amended), no "exactly one" rule, no `ci_fitness.py` edit (the existing
+`assert-*-fails.py` glob at `ci_fitness.py:166` runs the landmine), and ADR 0062 is additive (no Amends).
 
 ## Intake
 
 | Input | Value | Source |
 |---|---|---|
-| Outcome | A plan-audit receipt without exactly one AWL-INTENT PASS row with a note is refused at install and by verify while planit is active | brief |
+| Outcome | A plan-audit receipt without an AWL-INTENT PASS row with a note is refused at install, and by verify while planit is active | brief |
 | In scope | I1–I7 | brief |
-| Out of scope | web kit, model-family fields, upstream filing, historical exports | brief |
-| Root | `~/code/nlc-awl-intent` (hub worktree) | — |
-| Tier | T2: changes a verify gate every planit user hits | — |
+| Out of scope | planit SKILL.md, web kit, model-family fields, upstream filing, historical exports | brief |
+| Root | `~/code/Natural-Language-Coding` | — |
+| Tier | T2: changes a gate every planit user hits | — |
 | Multi-step | yes, S0–S4 | — |
-| Charter class | **E** (boundary meaning): changes what a valid `.nlc/plan-audit.json` must contain, a file adopters produce and the hub consumes | CHARTER.md Step 1 |
-| ADR | **Draft ADR 0062 "Plan audit receipt carries the intent row"**, Status: Proposed. Class E needs ratification before implementation (CHARTER.md:391); the owner ratifies or rejects. No code step starts until then | CHARTER.md:391 |
-| Version class | **Minor** (assumption for the owner to confirm): new requirement on an existing receipt, no removed field or renamed verb. Not major: change-version-class.md:14 names published *verb* contracts; the receipt is a gate input, and the error names the missing row | change-version-class.md:8,14 |
-| Decisions in force | AWL standard Phase 4 AWL-INTENT (fork PR #5); ADR 0003; ADR 0010; ADR 0050; ADR 0057 | repo |
-| Done, proven by | `python3 tools/assert-plan-audit-intent-row-fails.py` → `ASSERT:PASS`; `python3 tools/assert-verifier-change-via-staging-passes.py` exit 0; `ci_fitness` on a clean worktree shows no failure absent from the `fork/main` baseline except the gate-set manifest mismatch | — |
+| Charter class | **E** (boundary meaning: what a valid `.nlc/plan-audit.json` contains) | CHARTER.md Step 1 |
+| ADR | Draft ADR 0062, Status: Proposed, additive. Ratified by the owner before S1 (CHARTER.md:391) | — |
+| Version class | **Minor** (owner default): a new requirement on an existing receipt; nothing removed or renamed | change-version-class.md:8 |
+| Pins on touched files | all `gate_set_manifest` only (checked in `integrity/mandated-paths.json`); none is a self-ref member, so no staging. Owner re-signs the manifest (already mismatched on `fork/main`) | mandated-paths.json |
+| Done, proven by | landmine `ASSERT:PASS`; `assert-verifier-change-via-staging-passes.py` exit 0; `ci_fitness` failures on a clean worktree ⊆ the `fork/main` baseline | — |
+
+Baseline on `fork/main`, measured by plan audit 2: `fitness-planit-identity.py --check-evidence` NOT_MET,
+`fitness-gate-set-manifest` NOT_MET, FINDINGS.md commit-pin violation, adr record gate NOT_MET; `nlc-install-verify` MET.
+This change must not add a failure outside that set.
 
 ## Boundary
 
 `plan-audit receipt (JSON dict) → validate_plan_audit(data) → (ok: bool, reason: str)`.
 
-Refusals (each `ok=False`, reason names the case):
+Refusals (`ok=False`, reason names the case):
 - Q2 fails (existing `validate_q2_adversarial` reasons, unchanged)
 - `findings` missing or not a list
-- a `findings` entry that is not an object, or whose `id` is not a string
-- no entry with `id == "AWL-INTENT"`
-- more than one entry with `id == "AWL-INTENT"`
-- its `result` missing, not a string, or not `PASS` case-insensitively (covers `FAIL`, `N/A`, `WAIVED`, `INCONCLUSIVE`, any other string)
+- no entry that is an object with `id == "AWL-INTENT"` (non-object entries and other ids are ignored)
+- the first such entry's `result` missing, not a string, or not `pass` case-insensitively
 - its `note` missing, not a string, or blank after strip
 
-Acceptance: exactly one AWL-INTENT entry, `result` equal to `pass` case-insensitively, non-blank `note`.
-Callers: install exits 1 with `Plan audit invalid: <reason>`; verify adds `plan-audit invalid: <reason>`.
+Callers: install exits 1 with `Plan audit invalid: <reason>` (install always validates, as today); verify adds
+`plan-audit invalid: <reason>` while planit is active (as today).
 
-## Cases (shared by S1 driver and S2 landmine)
+## Cases (S1 driver and S2 landmine share this table)
 
-| # | Receipt | Expect |
-|---|---|---|
-| K0 | valid, `result: "PASS"` | accept |
-| K1 | valid, `result: "pass"` | accept |
-| K2 | no `findings` key | refuse |
-| K3 | `findings` is a string | refuse |
-| K4 | findings without AWL-INTENT | refuse |
-| K5 | two AWL-INTENT entries | refuse |
-| K6 | result `FAIL` | refuse |
-| K7 | result `N/A` | refuse |
-| K8 | result `WAIVED` | refuse |
-| K9 | result missing | refuse |
-| K10 | result `bogus` | refuse |
-| K11 | note missing | refuse |
-| K12 | note `"   "` | refuse |
-| K13 | a findings entry that is a string | refuse |
+| # | Receipt | Expect | Leaf |
+|---|---|---|---|
+| K0 | valid, `result: "PASS"` | accept | I1 |
+| K1 | valid, `result: "pass"` | accept | I2 |
+| K2 | no `findings` key | refuse | I1 |
+| K3 | `findings` is a string | refuse | I1 |
+| K4 | findings without AWL-INTENT | refuse | I1 |
+| K6 | result `FAIL` | refuse | I2 |
+| K7 | result `N/A` | refuse | I2 |
+| K8 | result `WAIVED` | refuse | I2 |
+| K9 | result missing | refuse | I2 |
+| K10 | result `bogus` | refuse | I2 |
+| K11 | note missing | refuse | I3 |
+| K12 | note `"   "` | refuse | I3 |
+| K14 | valid AWL-INTENT row but Q2 fields missing | refuse | I6 (Q2 still applies) |
 
 ## Steps
 
-### S0 — Ratify, then record this plan's audit receipt
+### S0 — Ratify, then record this plan's audit
 
-- Owner ratifies (or rejects) draft ADR 0062 and confirms the version class. Stop predicate: ADR 0062 reads
-  `Status: Accepted` with a `Ratified-by:` line written by the owner. Agents never write that line.
-- Install this plan's PASS plan-audit export (it carries an AWL-INTENT PASS row) with
-  `./nlc maintainer plan-audit --from <export.json>` before S1. Stop predicate: the command prints `plan-audit:MET`.
+- Owner ratifies ADR 0062 (Status: Accepted, `Ratified-by:` and the owner's approval sidecar, all written by the
+  owner) and confirms minor. Stop predicate: the ADR reads `Status: Accepted` with a non-empty `Ratified-by:`.
+- Install this plan's PASS audit export with `./nlc maintainer plan-audit --from <export.json>`. Stop predicate:
+  prints `plan-audit:MET`.
 
 ### S1 — One predicate, two callers (I1–I4, I6)
 
-- Add `validate_plan_audit(data)` in `tools/nouns/fitness_quality_metric/fitness_quality_metric.py` next to
-  `validate_q2_adversarial` (unchanged). It is exported through the existing star import in
-  `tools/fitness-quality-metric.py`.
-- `tools/nouns/plan_audit/plan_audit.py`: `_validate_q2` keeps its name (listed in `tools/nlc_plan_audit.py`
-  `__all__`) and now delegates to `validate_plan_audit`. `tools/nouns/compliance/compliance.py`
-  `plan_audit_blockers` calls `validate_plan_audit`. Other Q2 callers (`compliance.py:210`, `produce_package.py:86`,
-  `fitness_quality_metric.py:265`) are untouched.
-- Touch: `fitness_quality_metric.py`, `plan_audit.py`, `compliance.py`.
-- Stop predicate: a driver runs K0–K13 through `validate_plan_audit` and exits 0 only if every row matches the
-  table; an AST scan of `tools/nouns/fitness_quality_metric/` finds the string literal `"AWL-INTENT"` inside exactly
-  one function def, `validate_plan_audit` (exit 0/1).
+- Add `validate_plan_audit(data)` in `tools/nouns/fitness_quality_metric/fitness_quality_metric.py` beside
+  `validate_q2_adversarial` (unchanged); exported by the star import in `tools/fitness-quality-metric.py`.
+- `tools/nouns/plan_audit/plan_audit.py`: `_validate_q2` keeps its name (in `tools/nlc_plan_audit.py` `__all__`) and
+  delegates to `validate_plan_audit`. `tools/nouns/compliance/compliance.py` `plan_audit_blockers` calls
+  `validate_plan_audit`. Other Q2 callers (`compliance.py:210`, `produce_package.py:86`,
+  `fitness_quality_metric.py:265`) untouched.
+- Stop predicate (exit 0/1 each):
+  1. a driver runs every K row through `validate_plan_audit` and matches the table;
+  2. an AST scan of all `tools/**/*.py`, excluding `tools/nouns/assert_plan_audit_intent_row_fails/`, finds the
+     literal `"AWL-INTENT"` only inside `validate_plan_audit`;
+  3. an AST scan shows `_validate_q2` (plan_audit.py) and `plan_audit_blockers` (compliance.py) each call
+     `validate_plan_audit`.
 
 ### S2 — Landmine (I5)
 
-- Logic in a new noun `tools/nouns/plan_audit_intent_landmine/` (sibling pattern: landmine mains in
-  `nouns.planit_identity`); thin wrapper `tools/assert-plan-audit-intent-row-fails.py`. Run `gate-scope --add` for
-  both paths before writing them.
-- In a temp root with an active `.nlc/planit-in-progress.json`, for each of K0–K13: call `install_audit`, and with
-  the receipt placed at `.nlc/plan-audit.json` call `plan_audit_blockers`. Both must agree with the table. Prints
-  `ASSERT:PASS` / `ASSERT:FAIL`, exit 0/1.
-- Wire: edit `tools/nouns/ci_fitness/ci_fitness.py` to run it next to sibling landmines, then **regenerate** with
-  `python3 tools/derive-check-inputs.py --write` and `python3 tools/derive-mandated-paths.py --write`.
-  Never hand-edit `integrity/check-inputs.json` or `integrity/mandated-paths.json`.
-- Stop predicate: landmine exit 0 with `ASSERT:PASS`; with S1's `plan_audit_blockers` call reverted in the working
-  tree (not committed), the landmine exits 1; restore, re-run, exit 0.
+- Logic in new noun `tools/nouns/assert_plan_audit_intent_row_fails/`; thin wrapper
+  `tools/assert-plan-audit-intent-row-fails.py` (picked up by the `ci_fitness.py:166` glob). `gate-scope --add` both
+  paths before writing.
+- In a temp root with an active `.nlc/planit-in-progress.json`, for each K row: `install_audit` result, and
+  `plan_audit_blockers` with the receipt at `.nlc/plan-audit.json`. Both must match the table. Prints
+  `ASSERT:PASS`/`ASSERT:FAIL`, exit 0/1.
+- Stop predicate: exit 0 `ASSERT:PASS`. Known-bad, each in the working tree and restored, never committed: revert
+  the `plan_audit_blockers` call → exit 1; revert the `_validate_q2` delegation → exit 1.
 
-### S3 — Docs (I7) and pins
+### S3 — Docs (I7)
 
-- `.agents/skills/planit/SKILL.md` Phase 4 machine-receipt line: the export must carry exactly one `AWL-INTENT`
-  finding with `result: PASS` and a note citing brief lines and plan steps, or install and verify refuse it.
+- `.agents/skills/planit/references/audited-work-loop-standard.md` Phase 4: after the AWL-INTENT check, one
+  sentence: the machine receipt (`./nlc maintainer plan-audit --from`) must carry an `AWL-INTENT` finding with
+  `result: PASS` and a note citing brief lines and plan steps, or install and verify refuse it.
 - `docs/TERMS.md:395` and `docs/nlc/HUMAN-JUDGMENT-GATES.md:11`: "Q2" becomes "Q2 plus an AWL-INTENT PASS row".
-- Regenerate SKILL.md's pins with repo tools, never by hand: `python3 tools/fitness-planit-identity.py --record`
-  (identity registry and `.nlc/planit-change-evidence.json`), `python3 tools/nlc-install-hash-update.py`
-  (install hashes), then `python3 tools/derive-mandated-paths.py --write` again.
-- Stop predicate: `python3 tools/fitness-planit-identity.py --check-evidence` exit 0;
-  `python3 tools/nlc-install-verify.py` exit 0; the mandated-paths check in `ci_fitness` reports no pin errors.
+- Stop predicate: `grep -c "AWL-INTENT"` ≥ 1 in each of the three files.
 
-### S4 — Prove and package
+### S4 — Registry, regenerate, prove (fixed order)
 
-- Recompute `integrity/hub-content-tree-hash.txt` **from a clean worktree**.
-- Draft (do not file) the upstream issue at `.nlc/briefs/awl-intent-receipt-upstream-issue.md`, noting the fork's
-  ADR number may collide upstream.
-- Stop predicate: on a clean worktree, `./nlc gate hub-content-tree-fresh --tree .` → MET;
-  `python3 tools/assert-verifier-change-via-staging-passes.py` exit 0; `ci_fitness` failures ⊆ baseline
-  (FINDINGS.md pins) ∪ {gate-set manifest mismatch}.
+1. Draft (do not file) `.nlc/briefs/awl-intent-receipt-upstream-issue.md` (notes the fork ADR number may collide).
+2. ADR registry rows for 0062: `adrs/README.md` table, `adrs/INDEX.md`, `adrs/ACTIVE.md`, `adrs/CATALOG.md`,
+   `docs/ADR-ENFORCEMENT.md`, and `integrity/adr-gates.json` record
+   `{"gate": "tools/fitness-quality-metric.py", "fixture": "tools/assert-plan-audit-intent-row-fails.py"}`.
+3. `git add` all new and changed files (derive tools read `git ls-files`).
+4. `python3 tools/derive-check-inputs.py --write`, then `python3 tools/derive-mandated-paths.py --write`,
+   then `python3 tools/nlc-adr-bind-snapshot.py` (bind snapshot) — generators only, never hand edits.
+5. Commit; recompute `integrity/hub-content-tree-hash.txt` from a clean worktree of that commit; commit it.
+- Stop predicate, on a clean worktree of the final commit: `./nlc gate hub-content-tree-fresh --tree .` MET;
+  landmine `ASSERT:PASS`; `python3 tools/assert-verifier-change-via-staging-passes.py` exit 0;
+  `python3 tools/ci_fitness.py` failures ⊆ baseline above; `python3 tools/derive-self-ref-set.py` lists the same
+  paths as on `fork/main` (a tracked `.json` that quotes machinery names joins the set, which is why audit records
+  are stored as `.md`; the S0 PASS export must pass this check too); the adr record gate shows no `0062:` error other than
+  the owner-only approval sidecar if S0 is still pending.
 
-## Control lifecycle (gate change)
+## Control lifecycle
 
-- **Create:** S1–S2. **Change:** one function plus the landmine table; `assert-verifier-change-via-staging-passes`
-  stays green (cited in S4) as the known-bad for a legitimate verifier change.
-- **Sign:** the gate-set manifest (already mismatched on `fork/main` since PR #5) is regenerated and signed by the
-  owner. Identity registry, change evidence and install hashes are regenerated by repo tools in S3 (no signature).
+- **Create:** S1–S2. **Change:** one function plus the K table; `assert-verifier-change-via-staging-passes` stays
+  green as the known-bad for a legitimate verifier change.
+- **Sign:** owner re-signs the gate-set manifest and ratifies ADR 0062. No agent signs.
 - **Ingest / bootstrap:** adopters with an active planit session fail verify until their next plan audit carries the
-  row; the reason line names the missing case. No active session, no effect.
-- **Rotate:** not applicable.
+  row; the reason names the case. Install refuses such receipts at once.
+- **Rotate:** not applicable. **Staging:** not needed; no touched file is a self-ref member.
 
 ## Audit hooks
 
-- Plan audit: fresh agent, brief + this plan + repo. Includes AWL-INTENT. Correlation: producer and auditor both
-  Claude (no other model family on this box).
+- Plan audit: fresh agent; brief + plan + ADR + repo; includes AWL-INTENT. Same-family (both Claude), labelled.
 - Per step: fresh agent with the diff and real output.
 - Ship: owner reviews the PR, ratifies ADR 0062, signs the gate-set manifest.
