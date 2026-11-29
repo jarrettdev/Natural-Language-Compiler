@@ -66,3 +66,11 @@ and this file. Do not load the full thesis as context.
 
 - 2026-11-28: branch created; thesis + card + checklist committed; AWL-INTENT PR
   #5 merged into fork main; egm branch fast-forwarded; this TODO added.
+- 2026-11-28 (later): handoff `nlc-handoff-rh-to-intent.md` picked up. Freeze
+  withdrawn (thesis v7.2, `318bc571`). Found: `nlc verify` is red on a clean HEAD
+  only from the upstream FINDINGS.md commit pins (ADR 0050), and the gate-set
+  manifest bytes still mismatch (item 1). Intent id drift: native AWL-INTENT vs
+  PA-INTENT in the checklist and ADR-NLC-001. The native plan-audit receipt
+  validator (`validate_q2_adversarial`) ignores `findings[]`, so nothing machine
+  checks the intent row yet. `~/code/deterministic-spine-skills` is not under
+  git. Candidate scope for the next round waits on the owner.
