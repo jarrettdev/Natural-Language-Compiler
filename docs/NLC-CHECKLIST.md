@@ -36,9 +36,7 @@ Short version. If you remember one line: **interview first, audit independently,
    ADR, gate), then rebuild.
 9. **Ship.** A green build is not shipped. `ship-check` + your sign-off.
    Also confirm the plan-audit receipt contains a **PA-INTENT** row marked PASS.
-   If the row is missing, do not ship: log it as a finding. Two misses means the
-   row gets promoted to a deterministic receipt check (or becomes evidence for
-   the upstream issue).
+   If the row is missing, do not ship: log it as a finding.
 
 ## Never
 
@@ -48,4 +46,3 @@ Short version. If you remember one line: **interview first, audit independently,
 - Audit an artifact in the chat that produced it.
 - Load the whole thesis; read `theory/deterministic-spine-principles.md`.
 - Force-push the docs branch or let sync auto-resolve conflicts.
-- Add skills, agents or gates without §11.5 numbers.

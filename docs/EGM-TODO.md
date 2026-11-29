@@ -29,7 +29,7 @@ branch and the open work around it. Update it before ending a session.
       `bin/nlc-preflight`; `bin/nlc-branch-sync`). Home thesis and card are
       symlinks into this repo.
 - [x] Decisions recorded: `~/notes/nlc-decisions-2026-11-28.md`
-      (ADR-NLC-001 PA-INTENT row; ADR-NLC-002 no new mechanisms until §11.5).
+      (ADR-NLC-001 PA-INTENT row; ADR-NLC-002 withdrawn 2026-11-28).
 - [x] Trial of the four skills on one real feature in an external repo
       (`~/code/deterministic-spine-skills/trial/`): 8/8 holdout after one
       oracle-defect triage; cost still unmetered.
@@ -46,9 +46,10 @@ branch and the open work around it. Update it before ending a session.
    checklist's manual row + ship-check is the enforcement.
 3. **Measure §11.5.** Run the protocol on one real repository with **token cost**
    recorded. The current trial is missing cost, visible/holdout gap and
-   false-positive sampling; the freeze in ADR-NLC-002 lifts only on those numbers.
+   false-positive sampling. Measurement, not a gate (ADR-NLC-002 withdrawn).
 4. **Use the checklist on the next NLC task** and log misses, especially a
-   missing PA-INTENT receipt row. Two misses promote it to a deterministic check.
+   missing PA-INTENT receipt row. The deterministic receipt check (handoff C2)
+   no longer waits for misses.
 ## Resume commands
 
 ```sh

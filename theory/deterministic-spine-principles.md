@@ -1,6 +1,6 @@
 # Deterministic Spine — principles card (compiled from the thesis)
 
-**Attribution.** Compiled from [`deterministic-spine-thesis.md`](deterministic-spine-thesis.md) v7.1. The thesis and `CHARTER.md` remain authoritative; this card is a one-page checklist, not a second rulebook. Where they disagree, the charter and thesis win. Do not load the full thesis as prompt context.
+**Attribution.** Compiled from [`deterministic-spine-thesis.md`](deterministic-spine-thesis.md) v7.2. The thesis and `CHARTER.md` remain authoritative; this card is a one-page checklist, not a second rulebook. Where they disagree, the charter and thesis win. Do not load the full thesis as prompt context.
 
 **NLC carve-out.** Inside an NLC repo the brief is `.nlc/interview-packet.json`: run the fresh reader on that packet, never a parallel brief, and do not run grilling there.
 
