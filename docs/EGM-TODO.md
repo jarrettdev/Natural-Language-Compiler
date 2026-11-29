@@ -19,7 +19,7 @@ branch and the open work around it. Update it before ending a session.
 - [x] Thesis v7.1 in `theory/deterministic-spine-thesis.md`; one-page compiled
       card in `theory/deterministic-spine-principles.md`; README indexes both.
 - [x] Short working checklist `docs/NLC-CHECKLIST.md`: interview → fresh-reader →
-      plan + `/audit plan` (with PA-INTENT row) → readiness → build fresh →
+      plan + `/audit plan` (with AWL-INTENT row) → readiness → build fresh →
       verify + `/audit step` → RCA → ship.
 - [x] NLC native fix: **AWL-INTENT** blocking check + required brief input in
       `.agents/skills/planit/references/audited-work-loop-standard.md`
@@ -28,8 +28,8 @@ branch and the open work around it. Update it before ending a session.
       (`fresh-reader`, `intent-approver`, `holdout-author`, `rca-auditor`;
       `bin/nlc-preflight`; `bin/nlc-branch-sync`). Home thesis and card are
       symlinks into this repo.
-- [x] Decisions recorded: `~/notes/nlc-decisions-2026-11-28.md`
-      (ADR-NLC-001 PA-INTENT row; ADR-NLC-002 withdrawn 2026-11-28).
+- [x] Decisions recorded: `docs/WORKFLOW-DECISIONS.md` (the `~/notes` file links here)
+      (ADR-NLC-001 AWL-INTENT row; ADR-NLC-002 withdrawn 2026-11-28).
 - [x] Trial of the four skills on one real feature in an external repo
       (`~/code/deterministic-spine-skills/trial/`): 8/8 holdout after one
       oracle-defect triage; cost still unmetered.
@@ -40,7 +40,7 @@ branch and the open work around it. Update it before ending a session.
    `gate_set_manifest_errors` reports `bytes do not match current gate-set tree`.
    Owner must regenerate the manifest and re-sign (agent must not sign, C8).
    Until then `ci_fitness` is red by design.
-2. **Adapter follow-up: add PA-INTENT to the planit adapter checklist.**
+2. **Adapter follow-up: add AWL-INTENT to the planit adapter checklist.**
    The installed `plan-audit-checklist.md` (synced planit skill) still lacks the
    row. Upstream it after AWL-INTENT lands in the distribution; until then the
    checklist's manual row + ship-check is the enforcement.
@@ -48,7 +48,7 @@ branch and the open work around it. Update it before ending a session.
    recorded. The current trial is missing cost, visible/holdout gap and
    false-positive sampling. Measurement, not a gate (ADR-NLC-002 withdrawn).
 4. **Use the checklist on the next NLC task** and log misses, especially a
-   missing PA-INTENT receipt row. The deterministic receipt check (handoff C2)
+   missing AWL-INTENT receipt row. The deterministic receipt check (handoff C2)
    no longer waits for misses.
 ## Resume commands
 
