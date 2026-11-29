@@ -2,9 +2,9 @@
 
 ### A thesis for building software with AI agents, where the engineer decides and the agents execute
 
-*Version 7.1 (Nov 28, 2026). See the changelog at the end.*
+*Version 7.2 (Nov 28, 2026). See the changelog at the end.*
 
-*Status: a design argument, not a measured result. No first-party data exists yet. Per ADR: no new mechanisms are added until the protocol in §11.5 has been run on at least one real repository.*
+*Status: a design argument, not a measured result. No first-party data exists yet; §11.5 is how to get it.*
 
 ---
 
@@ -633,7 +633,7 @@ In this stage the human's NL layer becomes mostly **policy** (L6–L5) and **bri
 5. **Week 5: Holdout suites from the brief,** with three-way triage. Start measuring the gap by cause.
 6. **Week 6: RCA climb with a fresh auditor, and diagnosis as oracle.** Stop hand-patching generated code; every human diagnosis becomes a regression test first.
 7. **Before the first broad regeneration: the regeneration invariant.** Pin the compiler, define behavioral equivalence, set the smallest-scope default.
-8. **Then: run §11.5 on one repository.** This is the gate on adding anything new to the method.
+8. **Then: run §11.5 on one repository.** It measures what each mechanism costs and catches; it runs alongside other work and does not gate it.
 9. **Ongoing: the ratchet.** Promote codifiable findings seen twice; review and retire gates on a schedule.
 10. **Then: routing and earned autonomy,** once the data shows which task types are reliable.
 
@@ -744,6 +744,8 @@ The failure it guards against is **metaprompt drift**: a rewrite that adds a con
 ---
 
 ## Changelog
+
+- **v7.2 (Nov 28, 2026):** Evidence freeze withdrawn. It was meant to keep this document from growing, and was wrongly applied to the tool, where it blocked work on NLC. §11.5 stays as a measurement practice, not a gate. Status line and §18 step 8 updated. No mechanism change.
 
 - **v7.1 (Nov 28, 2026):** One compatibility clause in §7 Stage 1: inside an NLC repo, NLC intake and `/interview` are the interview; grilling is for non-NLC work or an open frontier, and its output feeds the NLC brief. No mechanism change.
 

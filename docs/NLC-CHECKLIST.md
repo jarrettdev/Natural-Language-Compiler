@@ -19,8 +19,9 @@ Short version. If you remember one line: **interview first, audit independently,
 5. **Plan + audit.** Run `/planit`. Read the plan before approving it.
    Then **open a fresh chat** and run `/audit plan`, attaching the plan, the brief and
    the ADRs. The planner does not audit itself.
-   **Add one blocking row the stock checklist lacks:** `PA-INTENT: the plan satisfies
-   the ratified brief.` Without it, a structurally perfect plan can build the wrong thing.
+   The audit must include the blocking row `AWL-INTENT: the plan satisfies the ratified
+   brief` (add it by hand if your planit checklist lacks it). Without it, a
+   structurally perfect plan can build the wrong thing.
 5a. **Fallback intent check.** Only if the audit chat can't take the brief: run
    `intent-approver` separately on brief + plan/spec + ADRs. Same question, loose verdict.
 5b. **Readiness (cheap).** Fresh chat, plan + only the files it references:
@@ -35,10 +36,8 @@ Short version. If you remember one line: **interview first, audit independently,
 8. **Stuck twice?** Stop retrying. Run `rca-auditor`, fix the constraint (brief, spec,
    ADR, gate), then rebuild.
 9. **Ship.** A green build is not shipped. `ship-check` + your sign-off.
-   Also confirm the plan-audit receipt contains a **PA-INTENT** row marked PASS.
-   If the row is missing, do not ship: log it as a finding. Two misses means the
-   row gets promoted to a deterministic receipt check (or becomes evidence for
-   the upstream issue).
+   Also confirm the plan-audit receipt contains a **AWL-INTENT** row marked PASS.
+   If the row is missing, do not ship: log it as a finding.
 
 ## Never
 
@@ -48,4 +47,3 @@ Short version. If you remember one line: **interview first, audit independently,
 - Audit an artifact in the chat that produced it.
 - Load the whole thesis; read `theory/deterministic-spine-principles.md`.
 - Force-push the docs branch or let sync auto-resolve conflicts.
-- Add skills, agents or gates without §11.5 numbers.
