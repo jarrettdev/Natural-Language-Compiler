@@ -150,3 +150,11 @@ K15/K16 run in a temp root that `is_hub_repo` rejects and that holds `goals/demo
 - Plan audit: fresh agent; brief + plan + ADR + repo; includes AWL-INTENT. Same-family (both Claude), labelled.
 - Per step: fresh agent with the diff and real output.
 - Ship: owner reviews the PR, ratifies ADR 0062, signs the gate-set manifest.
+
+## Audit record
+
+Plan audit 5: **PASS 15/15** (`.nlc/plan-audit-export-awl-intent-receipt.json`, installed in S0). Non-blocking
+advisories, not folded in so the audited plan stays as audited: (1) a third S2 known-bad pointing the compliance
+loader helper at `validate_plan_audit` (expect exit 1 via K15); (2) the importlib loader is copied in three places,
+one shared loader later; (3) bump ADR 0062's Revision if its text changes again before ratification; (4) owner
+confirms minor deliberately.
