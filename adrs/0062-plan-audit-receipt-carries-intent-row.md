@@ -1,10 +1,10 @@
 # ADR 0062: Plan audit receipt carries the intent row
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-28
 - Revision: 1
 - Deciders: Human manager
-- Ratified-by:
+- Ratified-by: Human manager (owner approval 2026-11-28; version class minor)
 - Class: E (boundary meaning: the plan-audit receipt)
 - Corpus: nlc
 - Related: [ADR 0003](0003-systems-extension-agent-nouns.md) (audit roles). Additive: no existing rule changes.
