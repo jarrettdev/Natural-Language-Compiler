@@ -1,10 +1,11 @@
-# Plan — AWL-INTENT receipt check (revision 3)
+# Plan — AWL-INTENT receipt check (revision 4)
 
 Brief: [`awl-intent-receipt.md`](awl-intent-receipt.md). Branch: `feat/awl-intent-receipt` off `fork/main`, in the
 main checkout `~/code/Natural-Language-Coding`; pull `fork/feat/awl-intent-receipt` before every commit and push;
 PR to fork `main` for owner review. Producer: planning session (Claude Opus 5.5). This session never writes the code.
 
-Revision 3 follows two failed plan audits and an RCA (`awl-intent-audits/`). The owner chose the smallest scope:
+Revision 4 fixes plan audit 3 (2 rows: the I7 stop predicate could not fail; `fitness-mandate-inheritance` was
+not run) and takes its advisories. Revision 3 followed two failed plan audits and an RCA (`awl-intent-audits/`). The owner chose the smallest scope:
 planit SKILL.md is not edited (brief I7 amended), no "exactly one" rule, no `ci_fitness.py` edit (the existing
 `assert-*-fails.py` glob at `ci_fitness.py:166` runs the landmine), and ADR 0062 is additive (no Amends).
 
@@ -22,7 +23,7 @@ planit SKILL.md is not edited (brief I7 amended), no "exactly one" rule, no `ci_
 | ADR | Draft ADR 0062, Status: Proposed, additive. Ratified by the owner before S1 (CHARTER.md:391) | — |
 | Version class | **Minor** (owner default): a new requirement on an existing receipt; nothing removed or renamed | change-version-class.md:8 |
 | Pins on touched files | all `gate_set_manifest` only (checked in `integrity/mandated-paths.json`); none is a self-ref member, so no staging. Owner re-signs the manifest (already mismatched on `fork/main`) | mandated-paths.json |
-| Done, proven by | landmine `ASSERT:PASS`; `assert-verifier-change-via-staging-passes.py` exit 0; `ci_fitness` failures on a clean worktree ⊆ the `fork/main` baseline | — |
+| Done, proven by | landmine `ASSERT:PASS`; `assert-verifier-change-via-staging-passes.py` exit 0; `fitness-mandate-inheritance.py` MET or INCOMPLETE; `ci_fitness` failures on a clean worktree ⊆ the `fork/main` baseline | — |
 
 Baseline on `fork/main`, measured by plan audit 2: `fitness-planit-identity.py --check-evidence` NOT_MET,
 `fitness-gate-set-manifest` NOT_MET, FINDINGS.md commit-pin violation, adr record gate NOT_MET; `nlc-install-verify` MET.
@@ -58,7 +59,7 @@ Callers: install exits 1 with `Plan audit invalid: <reason>` (install always val
 | K10 | result `bogus` | refuse | I2 |
 | K11 | note missing | refuse | I3 |
 | K12 | note `"   "` | refuse | I3 |
-| K14 | valid AWL-INTENT row but Q2 fields missing | refuse | I6 (Q2 still applies) |
+| K14 | valid AWL-INTENT row but Q2 fields missing | refuse | I1 (Q2 still applies) |
 
 ## Steps
 
@@ -82,11 +83,15 @@ Callers: install exits 1 with `Plan audit invalid: <reason>` (install always val
   2. an AST scan of all `tools/**/*.py`, excluding `tools/nouns/assert_plan_audit_intent_row_fails/`, finds the
      literal `"AWL-INTENT"` only inside `validate_plan_audit`;
   3. an AST scan shows `_validate_q2` (plan_audit.py) and `plan_audit_blockers` (compliance.py) each call
-     `validate_plan_audit`.
+     `validate_plan_audit`;
+  4. (I6) `git diff fork/main -- tools/nouns/produce_package/ tools/nouns/compliance/compliance.py` shows no change
+     inside the change-adversarial function (compliance.py:193-213) or produce_package.py, and an AST scan shows
+     `validate_q2_adversarial`'s body is byte-identical to `fork/main`.
 
 ### S2 — Landmine (I5)
 
-- Logic in new noun `tools/nouns/assert_plan_audit_intent_row_fails/`; thin wrapper
+- Logic in new noun `tools/nouns/assert_plan_audit_intent_row_fails/` with the standard noun file set (`__init__.py`,
+  `README.md`, `adjectives.txt`, `fields.txt`, `schemas/verbs.schema.json`, as sibling nouns have); thin wrapper
   `tools/assert-plan-audit-intent-row-fails.py` (picked up by the `ci_fitness.py:166` glob). `gate-scope --add` both
   paths before writing.
 - In a temp root with an active `.nlc/planit-in-progress.json`, for each K row: `install_audit` result, and
@@ -101,24 +106,28 @@ Callers: install exits 1 with `Plan audit invalid: <reason>` (install always val
   sentence: the machine receipt (`./nlc maintainer plan-audit --from`) must carry an `AWL-INTENT` finding with
   `result: PASS` and a note citing brief lines and plan steps, or install and verify refuse it.
 - `docs/TERMS.md:395` and `docs/nlc/HUMAN-JUDGMENT-GATES.md:11`: "Q2" becomes "Q2 plus an AWL-INTENT PASS row".
-- Stop predicate: `grep -c "AWL-INTENT"` ≥ 1 in each of the three files.
+- Stop predicate: `grep -c "plan-audit --from"` ≥ 1 in audited-work-loop-standard.md (0 today); `grep -c
+  "AWL-INTENT"` ≥ 1 in TERMS.md and HUMAN-JUDGMENT-GATES.md (0 today).
 
 ### S4 — Registry, regenerate, prove (fixed order)
 
 1. Draft (do not file) `.nlc/briefs/awl-intent-receipt-upstream-issue.md` (notes the fork ADR number may collide).
 2. ADR registry rows for 0062: `adrs/README.md` table, `adrs/INDEX.md`, `adrs/ACTIVE.md`, `adrs/CATALOG.md`,
    `docs/ADR-ENFORCEMENT.md`, and `integrity/adr-gates.json` record
-   `{"gate": "tools/fitness-quality-metric.py", "fixture": "tools/assert-plan-audit-intent-row-fails.py"}`.
+   `{"gate": "tools/nlc_plan_audit.py", "fixture": "tools/assert-plan-audit-intent-row-fails.py"}` (the install
+   adapter runs the new rule). INDEX and ACTIVE carry the same lineage `L-0062`; the ADR-ENFORCEMENT status reads
+   `bound`.
 3. `git add` all new and changed files (derive tools read `git ls-files`).
 4. `python3 tools/derive-check-inputs.py --write`, then `python3 tools/derive-mandated-paths.py --write`,
    then `python3 tools/nlc-adr-bind-snapshot.py` (bind snapshot) — generators only, never hand edits.
-5. Commit; recompute `integrity/hub-content-tree-hash.txt` from a clean worktree of that commit; commit it.
+5. `git add` the regenerated files, commit; then in a clean worktree of that commit run its own
+   `python3 tools/sync-hub-content-tree-hash.py`, copy the hash file back, commit it.
 - Stop predicate, on a clean worktree of the final commit: `./nlc gate hub-content-tree-fresh --tree .` MET;
   landmine `ASSERT:PASS`; `python3 tools/assert-verifier-change-via-staging-passes.py` exit 0;
   `python3 tools/ci_fitness.py` failures ⊆ baseline above; `python3 tools/derive-self-ref-set.py` lists the same
   paths as on `fork/main` (a tracked `.json` that quotes machinery names joins the set, which is why audit records
-  are stored as `.md`; the S0 PASS export must pass this check too); the adr record gate shows no `0062:` error other than
-  the owner-only approval sidecar if S0 is still pending.
+  are stored as `.md`; the S0 PASS export must pass this check too); `python3 tools/fitness-mandate-inheritance.py` prints
+  `MANDATE_INHERITANCE:MET` or `INCOMPLETE`; the adr record gate shows no `0062:` error.
 
 ## Control lifecycle
 
